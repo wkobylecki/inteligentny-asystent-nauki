@@ -4,16 +4,17 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { Shell } from './components/Shell'
 import { Spinner, ToastProvider } from './components/ui'
 import { ApiError, useMe } from './lib/api'
-import { Deck } from './pages/Deck'
-import { Flashcards } from './pages/Flashcards'
-import { Learn } from './pages/Learn'
-import { Library } from './pages/Library'
-import { Match } from './pages/Match'
+import { Dashboard } from './pages/Dashboard'
+import { SectionPage } from './pages/Section'
 import { Settings } from './pages/Settings'
 import { SetupNeeded, SignIn } from './pages/SignIn'
-import { StatsPage } from './pages/Stats'
+import { Study } from './pages/Study'
+import { SubjectPage } from './pages/Subject'
+import { Subjects } from './pages/Subjects'
 
-const client = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 15_000 } } })
+const client = new QueryClient({
+  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 15_000 } },
+})
 
 function Gate() {
   const me = useMe()
@@ -29,14 +30,13 @@ function Gate() {
   return (
     <Routes>
       <Route element={<Shell />}>
-        <Route index element={<Library />} />
-        <Route path="decks/:id" element={<Deck />} />
-        <Route path="stats" element={<StatsPage />} />
+        <Route index element={<Dashboard />} />
+        <Route path="subjects" element={<Subjects />} />
+        <Route path="subjects/:id" element={<SubjectPage />} />
+        <Route path="sections/:id" element={<SectionPage />} />
         <Route path="settings" element={<Settings />} />
       </Route>
-      <Route path="decks/:id/flashcards" element={<Flashcards />} />
-      <Route path="decks/:id/learn" element={<Learn />} />
-      <Route path="decks/:id/match" element={<Match />} />
+      <Route path="sections/:sectionId/study/:mode" element={<Study />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )

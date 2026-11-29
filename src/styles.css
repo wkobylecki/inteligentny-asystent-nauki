@@ -18,7 +18,7 @@
   --color-accent-deep: #4a3ddb;
   --color-success: #1f9d6b;
   --color-success-soft: #e4f6ed;
-  --color-warning: #c7811a;
+  --color-warning: #b67812;
   --color-warning-soft: #fdf2e0;
   --color-danger: #d9483a;
   --color-danger-soft: #fdebe9;
@@ -34,6 +34,34 @@
   --shadow-pop: 0 0 0 1px rgb(21 20 31 / 0.06), 0 12px 40px -12px rgb(21 20 31 / 0.25);
   --shadow-dialog: 0 0 0 1px rgb(21 20 31 / 0.06), 0 30px 80px -20px rgb(21 20 31 / 0.35);
   --shadow-float: 0 20px 60px -24px rgb(91 77 240 / 0.35), 0 0 0 1px rgb(21 20 31 / 0.04);
+}
+
+/* Dark theme: the same tokens, overridden at the root so every utility follows. */
+html[data-theme='dark'] {
+  --color-bg: #0d0d13;
+  --color-surface: #16161f;
+  --color-surface-2: #1e1e29;
+  --color-raised: #2a2a37;
+  --color-line: #252531;
+  --color-line-strong: #373745;
+  --color-fg: #f1f0f7;
+  --color-muted: #a5a3b7;
+  --color-faint: #74728a;
+  --color-accent: #9184ff;
+  --color-accent-soft: #272147;
+  --color-accent-deep: #a79cff;
+  --color-success: #4bcf9d;
+  --color-success-soft: #173127;
+  --color-warning: #e6b25c;
+  --color-warning-soft: #332817;
+  --color-danger: #f17c6f;
+  --color-danger-soft: #3a211e;
+  --color-info: #74aeef;
+  --color-info-soft: #17283c;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 0 0 1px rgb(255 255 255 / 0.045);
+  --shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.07), 0 14px 44px -12px rgb(0 0 0 / 0.65);
+  --shadow-dialog: 0 0 0 1px rgb(255 255 255 / 0.08), 0 30px 90px -20px rgb(0 0 0 / 0.8);
+  --shadow-float: 0 24px 70px -28px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.06);
 }
 
 @layer base {
@@ -53,8 +81,14 @@
     color-scheme: light;
     overscroll-behavior-y: none;
   }
+  html[data-theme='dark'] {
+    color-scheme: dark;
+  }
   body {
-    background: var(--color-bg);
+    background:
+      radial-gradient(1100px 480px at 12% -10%, color-mix(in srgb, var(--color-accent) 8%, transparent), transparent 65%),
+      var(--color-bg);
+    background-attachment: fixed;
     color: var(--color-fg);
     font-family: var(--font-sans);
     font-size: 14.5px;
@@ -93,10 +127,4 @@
 }
 @utility text-balance {
   text-wrap: balance;
-}
-@utility preserve-3d {
-  transform-style: preserve-3d;
-}
-@utility backface-hidden {
-  backface-visibility: hidden;
 }

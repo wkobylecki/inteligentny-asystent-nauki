@@ -1,13 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="pl" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f6f6fa" />
-    <title>Recall</title>
-    <meta name="description" content="Flashcards, quizzes and matching games that remember what you forget." />
+    <title>Lumen — inteligentny asystent nauki</title>
+    <meta name="description" content="Aktywne sprawdzanie zrozumienia, diagnoza luk i inteligentne powtórki dopasowane do daty egzaminu." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      try {
+        var stored = localStorage.getItem('lumen-theme')
+        var dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#0d0d13' : '#f6f6fa')
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,6 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import type { Card, Deck, Me, Session, SessionResult, Stats, StudyMode } from '../../shared/types'
+import type {
+  Attempt,
+  AttemptFeedback,
+  Dashboard,
+  Me,
+  Question,
+  QueueItem,
+  SectionDetail,
+  SectionSummary,
+  StudyMode,
+  Subject,
+  UnitStatus,
+} from '../../shared/types'
 
 export class ApiError extends Error {
   constructor(
@@ -17,7 +29,11 @@ export async function api<T>(path: string, init?: RequestInit & { json?: unknown
   const response = await fetch(`/api${path}`, {
     credentials: 'same-origin',
     ...rest,
-    headers: { accept: 'application/json', ...(json !== undefined ? { 'content-type': 'application/json' } : {}), ...(rest.headers ?? {}) },
+    headers: {
+      accept: 'application/json',
+      ...(json !== undefined ? { 'content-type': 'application/json' } : {}),
+      ...(rest.headers ?? {}),
+    },
     body: json !== undefined ? JSON.stringify(json) : rest.body,
   })
   if (!response.ok) {
@@ -35,22 +51,65 @@ export async function api<T>(path: string, init?: RequestInit & { json?: unknown
   return (await response.json()) as T
 }
 
-export const useMe = () => useQuery({ queryKey: ['me'], queryFn: () => api<Me>('/me'), retry: false, staleTime: 60_000 })
-export const useDecks = () => useQuery({ queryKey: ['decks'], queryFn: () => api<{ items: Deck[] }>('/decks') })
-export const useDeck = (id: string | undefined) =>
-  useQuery({
-    queryKey: ['deck', id],
-    queryFn: () => api<{ deck: Deck; cards: Card[]; sessions: Session[] }>(`/decks/${id}`),
+export function useMe() {
+  return useQuery({ queryKey: ['me'], queryFn: () => api<Me>('/me'), retry: false, staleTime: 60_000 })
+}
+
+export function useDashboard() {
+  return useQuery({ queryKey: ['dashboard'], queryFn: () => api<Dashboard>('/dashboard') })
+}
+
+export function useSubjects() {
+  return useQuery({ queryKey: ['subjects'], queryFn: () => api<{ items: Subject[] }>('/subjects') })
+}
+
+export function useSubject(id: string | undefined) {
+  return useQuery({
+    queryKey: ['subject', id],
+    queryFn: () => api<{ subject: Subject; sections: SectionSummary[]; examDaysLeft: number | null }>(`/subjects/${id}`),
     enabled: Boolean(id),
   })
-export const useStats = () => useQuery({ queryKey: ['stats'], queryFn: () => api<Stats>('/stats') })
+}
+
+export function useSection(id: string | undefined) {
+  return useQuery({
+    queryKey: ['section', id],
+    queryFn: () => api<SectionDetail>(`/sections/${id}`),
+    enabled: Boolean(id),
+  })
+}
+
+export function useQueue(sectionId: string | undefined, mode: string) {
+  return useQuery({
+    queryKey: ['queue', sectionId, mode],
+    queryFn: () => api<{ items: QueueItem[]; section: { id: string; name: string; subjectName: string }; examDate: number | null }>(`/sections/${sectionId}/queue?mode=${mode}&limit=12`),
+    enabled: Boolean(sectionId),
+    staleTime: Infinity,
+    refetchOnMount: false,
+  })
+}
+
+export function useQuestion(unitId: string | undefined, mode: 'open' | 'feynman', enabled: boolean) {
+  return useQuery({
+    queryKey: ['question', unitId, mode],
+    queryFn: () => api<Question>(`/units/${unitId}/question`, { method: 'POST', json: { mode } }),
+    enabled: Boolean(unitId) && enabled,
+    staleTime: Infinity,
+    refetchOnMount: false,
+    retry: false,
+  })
+}
 
 export function useInvalidate() {
   const client = useQueryClient()
   return (...keys: string[]) => Promise.all(keys.map((key) => client.invalidateQueries({ queryKey: [key] })))
 }
 
-export function useApiMutation<TInput, TResult>(run: (input: TInput) => Promise<TResult>, invalidates: string[], options?: { onSuccess?: (result: TResult, input: TInput) => void }) {
+export function useApiMutation<TInput, TResult>(
+  run: (input: TInput) => Promise<TResult>,
+  invalidates: string[],
+  options?: { onSuccess?: (result: TResult, input: TInput) => void },
+) {
   const invalidate = useInvalidate()
   return useMutation({
     mutationFn: run,
@@ -61,15 +120,46 @@ export function useApiMutation<TInput, TResult>(run: (input: TInput) => Promise<
   })
 }
 
-export function recordSession(deckId: string, mode: StudyMode, results: SessionResult[], durationMs: number) {
-  return api<{ session: { id: string; score: number; total: number; accuracy: number } }>(`/decks/${deckId}/sessions`, {
-    method: 'POST',
-    json: { mode, results, durationMs },
-  })
-}
+export const createSubject = (input: { name: string; description?: string; examGoal?: string; examDate?: number | null }) =>
+  api<{ subject: Subject }>('/subjects', { method: 'POST', json: input })
 
-export async function uploadCardImage(deckId: string, cardId: string, file: File) {
-  const form = new FormData()
-  form.set('file', file)
-  await api(`/decks/${deckId}/cards/${cardId}/image`, { method: 'PUT', body: form })
-}
+export const updateSubject = (id: string, input: Record<string, unknown>) => api(`/subjects/${id}`, { method: 'PATCH', json: input })
+export const deleteSubject = (id: string) => api(`/subjects/${id}`, { method: 'DELETE' })
+
+export const createSection = (subjectId: string, input: { name: string; examGoal?: string; examDate?: number | null }) =>
+  api<{ section: SectionSummary }>(`/subjects/${subjectId}/sections`, { method: 'POST', json: input })
+
+export const updateSection = (id: string, input: Record<string, unknown>) => api(`/sections/${id}`, { method: 'PATCH', json: input })
+export const deleteSection = (id: string) => api(`/sections/${id}`, { method: 'DELETE' })
+
+export const importMaterial = (sectionId: string, input: { text: string; title?: string; sourceType?: 'text' | 'image' }) =>
+  api<{ added: number; mode: 'live' | 'demo' }>(`/sections/${sectionId}/import`, { method: 'POST', json: input })
+
+export const extractImage = (image: string) => api<{ text: string; mode: 'live' | 'demo' }>('/ai/vision', { method: 'POST', json: { image } })
+
+export const approveUnits = (sectionId: string, ids?: string[]) =>
+  api<{ approved: number }>(`/sections/${sectionId}/approve`, { method: 'POST', json: { ids } })
+
+export const createUnit = (sectionId: string, input: Record<string, unknown>) => api<{ id: string }>(`/sections/${sectionId}/units`, { method: 'POST', json: input })
+
+export const updateUnit = (id: string, input: Partial<Record<string, string>> & { status?: UnitStatus }) =>
+  api(`/units/${id}`, { method: 'PATCH', json: input })
+
+export const deleteUnit = (id: string) => api(`/units/${id}`, { method: 'DELETE' })
+
+export const rateUnit = (id: string, rating: number, durationMs: number) =>
+  api<{ review: { intervalDays: number; mastery: string; nextReviewAt: number | null } }>(`/units/${id}/review`, {
+    method: 'POST',
+    json: { rating, durationMs },
+  })
+
+export const submitAnswer = (id: string, input: { mode: StudyMode; question: string; answer: string; durationMs: number }) =>
+  api<{ feedback: AttemptFeedback; review: { intervalDays: number; mastery: string; nextReviewAt: number | null }; mode: 'live' | 'demo' }>(
+    `/units/${id}/attempt`,
+    { method: 'POST', json: input },
+  )
+
+export const recordSession = (sectionId: string, input: { mode: string; items: number; scoreSum: number; durationMs: number }) =>
+  api<{ id: string }>(`/sections/${sectionId}/sessions`, { method: 'POST', json: input })
+
+export type SectionAttempt = Attempt
