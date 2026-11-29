@@ -4,7 +4,11 @@ import { authMode, getAuth, requireUser } from './auth'
 import { requireDb } from './db'
 import type { AppContext, Env } from './env'
 import { account } from './routes/account'
-import { decks } from './routes/decks'
+import { ai } from './routes/ai'
+import { dashboard } from './routes/dashboard'
+import { sections } from './routes/sections'
+import { subjects } from './routes/subjects'
+import { units } from './routes/units'
 
 const app = new Hono<AppContext>()
 
@@ -17,14 +21,18 @@ app.get('/api/health', (c) => c.json({ ok: true }))
 const api = new Hono<AppContext>()
 api.use('*', requireUser, requireDb)
 api.route('/', account)
-api.route('/decks', decks)
+api.route('/dashboard', dashboard)
+api.route('/subjects', subjects)
+api.route('/sections', sections)
+api.route('/units', units)
+api.route('/ai', ai)
 app.route('/api', api)
 
 app.onError((error, c) => {
   console.error(error)
-  return c.json({ error: 'Something went wrong.' }, 500)
+  return c.json({ error: 'Coś poszło nie tak. Spróbuj ponownie.' }, 500)
 })
-app.notFound((c) => (c.req.path.startsWith('/api/') ? c.json({ error: 'Not found.' }, 404) : c.env.ASSETS.fetch(c.req.raw)))
+app.notFound((c) => (c.req.path.startsWith('/api/') ? c.json({ error: 'Nie znaleziono.' }, 404) : c.env.ASSETS.fetch(c.req.raw)))
 
 export default {
   fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
