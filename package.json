@@ -1,11 +1,11 @@
 {
-  "name": "study",
+  "name": "lumen-study",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "build": "vite build && node scripts/postbuild.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build && bun scripts/postbuild.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "bun test tests"

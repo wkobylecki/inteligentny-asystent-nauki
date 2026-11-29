@@ -10,6 +10,12 @@ export interface Env {
   FREEBUFF_CLIENT_ID?: string
   FREEBUFF_ISSUER?: string
   APP_ORIGIN?: string
+  // Any OpenAI-compatible endpoint with Structured Outputs. Without a key the
+  // app uses its deterministic demo engine, so the core still works end to end.
+  OPENAI_API_KEY?: string
+  OPENAI_BASE_URL?: string
+  OPENAI_MODEL?: string
+  OPENAI_VISION_MODEL?: string
 }
 
 export type Variables = {
