@@ -7,8 +7,10 @@ OPENAI_BASE_URL=https://api.openai.com/v1
 OPENAI_MODEL=gpt-4o-mini
 OPENAI_VISION_MODEL=gpt-4o-mini
 
-# Real Sign in with Freebuff. Without these the app runs with a local
-# development user on a loopback origin only.
-FREEBUFF_CLIENT_ID=
-FREEBUFF_ISSUER=https://freebuff.com/oidc
-APP_ORIGIN=http://localhost:5173
+# Real Sign in with Freebuff. Keep BOTH of these commented out for the local
+# development user: auth only falls back to it when FREEBUFF_CLIENT_ID and
+# APP_ORIGIN are both empty. Setting APP_ORIGIN without a client ID turns auth
+# off and every API call answers 401.
+# FREEBUFF_CLIENT_ID=
+# FREEBUFF_ISSUER=https://freebuff.com/oidc
+# APP_ORIGIN=http://localhost:5173
