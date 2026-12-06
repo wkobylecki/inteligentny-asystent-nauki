@@ -1,4 +1,4 @@
-# AGENT.md — instrukcje dla agentów AI pracujących nad Lumenem
+# AGENTS.md — instrukcje dla agentów AI pracujących nad Lumenem
 
 Ten plik jest źródłem prawdy o architekturze, konwencjach i granicach odpowiedzialności w repozytorium. Przeczytaj go przed zmianą kodu. Nie zastępuj go ogólnymi założeniami.
 
